@@ -1,7 +1,12 @@
 package com.infraops.backend.controller;
 
+import com.infraops.backend.dto.CreateAssetRequest;
+import com.infraops.backend.dto.UpdateAssetRequest;
 import com.infraops.backend.entity.Asset;
 import com.infraops.backend.service.AssetService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,8 +34,10 @@ public class AssetController {
     }
 
     @PostMapping
-    public ResponseEntity<Asset> create(@RequestBody Asset asset) {
-        Asset createdAsset = assetService.create(asset);
+    public ResponseEntity<Asset> create(
+            @Valid @RequestBody CreateAssetRequest request
+    ) {
+        Asset createdAsset = assetService.create(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -40,10 +47,10 @@ public class AssetController {
     @PutMapping("/{id}")
     public ResponseEntity<Asset> update(
             @PathVariable Long id,
-            @RequestBody Asset asset
+            @Valid @RequestBody UpdateAssetRequest request
     ) {
         return ResponseEntity.ok(
-                assetService.update(id, asset)
+                assetService.update(id, request)
         );
     }
 
