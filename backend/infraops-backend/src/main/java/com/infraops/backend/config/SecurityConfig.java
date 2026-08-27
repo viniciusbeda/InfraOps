@@ -39,30 +39,17 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-
-                        // Login público
+                        // Autenticação
                         .requestMatchers("/api/auth/**").permitAll()
-                        
-                        // Página de erro do Spring
-                        .requestMatchers("/error").permitAll()
 
-                        // Consulta de ativos
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/assets/**")
-                        .hasAnyRole("ADMIN", "TECHNICIAN", "USER")
+                        // Swagger / OpenAPI
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
 
-                        // Criação de ativos
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/assets/**")
-                        .hasRole("ADMIN")
-
-                        // Alteração de ativos
-                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/assets/**")
-                        .hasRole("ADMIN")
-
-                        // Exclusão de ativos
-                        .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/assets/**")
-                        .hasRole("ADMIN")
-
-                        // Qualquer outro endpoint precisa estar autenticado
+                        // Demais endpoints exigem JWT
                         .anyRequest().authenticated()
                 )
 
