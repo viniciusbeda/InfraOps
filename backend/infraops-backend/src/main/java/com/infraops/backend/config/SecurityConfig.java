@@ -37,15 +37,41 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+
                 .authorizeHttpRequests(auth -> auth
+
+                        // Login público
                         .requestMatchers("/api/auth/**").permitAll()
+                        
+                        // Página de erro do Spring
+                        .requestMatchers("/error").permitAll()
+
+                        // Consulta de ativos
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/assets/**")
+                        .hasAnyRole("ADMIN", "TECHNICIAN", "USER")
+
+                        // Criação de ativos
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/assets/**")
+                        .hasRole("ADMIN")
+
+                        // Alteração de ativos
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/assets/**")
+                        .hasRole("ADMIN")
+
+                        // Exclusão de ativos
+                        .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/assets/**")
+                        .hasRole("ADMIN")
+
+                        // Qualquer outro endpoint precisa estar autenticado
                         .anyRequest().authenticated()
                 )
+
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
                         )
                 )
+
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
